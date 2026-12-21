@@ -1,6 +1,6 @@
 
 // ==UserScript==
-// @name         КРАЙ ТУМАНОВ СКРИПТ
+// @name         край туманов скрипт
 // @namespace    catwar-duty-helper
 // @version      4.7
 // @description  Генератор отчётов о дежурствах
@@ -217,14 +217,48 @@
             box-sizing: border-box;
         }
 
+        /* Свёрнутое окно — только квадрат с плюсом */
         #cw-panel.cw-collapsed {
-            height: auto !important;
-            min-height: 0;
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px !important;
+            min-height: 40px !important;
+            max-width: 40px !important;
+            max-height: 40px !important;
             resize: none;
+            overflow: hidden;
+            border-radius: 6px;
         }
 
-        #cw-panel.cw-collapsed #cw-content {
-            display: none;
+        #cw-panel.cw-collapsed #cw-content,
+        #cw-panel.cw-collapsed #cw-header strong,
+        #cw-panel.cw-collapsed #cw-smaller,
+        #cw-panel.cw-collapsed #cw-larger {
+            display: none !important;
+        }
+
+        #cw-panel.cw-collapsed #cw-header {
+            width: 40px;
+            height: 40px;
+            min-height: 40px;
+            padding: 0;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        #cw-panel.cw-collapsed #cw-collapse {
+            display: block;
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            border-radius: 5px;
+            font-size: 23px;
+            line-height: 38px;
         }
 
         #cw-panel label {
@@ -523,13 +557,25 @@
             return;
         }
 
-        GM_setClipboard(text);
+        GM_setClipboard(text, 'text');
         alert('Отчёт скопирован.');
     });
 
+
     function updateCollapse() {
         panel.classList.toggle('cw-collapsed', data.collapsed);
+
         $('cw-collapse').textContent = data.collapsed ? '+' : '−';
+        $('cw-collapse').title = data.collapsed ? 'Развернуть окно' : 'Свернуть окно';
+
+        if (data.collapsed) {
+            panel.style.width = '40px';
+            panel.style.height = '40px';
+        } else {
+            applySavedSize();
+        }
+
+        keepPanelOnScreen();
     }
 
     $('cw-collapse').addEventListener('click', () => {
@@ -670,7 +716,10 @@
     }
 
     window.addEventListener('resize', () => {
-        applySavedSize();
+        if (!data.collapsed) {
+            applySavedSize();
+        }
+
         keepPanelOnScreen();
         savePosition();
     });
