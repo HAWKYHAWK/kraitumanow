@@ -2,7 +2,7 @@
 // ==UserScript==
 // @name         край туманов скрипт
 // @namespace    catwar-duty-helper
-// @version      4.7
+// @version      4.8
 // @description  Генератор отчётов о дежурствах
 // @match        *://catwar.net/blog*
 // @match        *://www.catwar.net/blog*
